@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Nunaval December Quest</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<style>
+/* Layout: one narrow column on a night sky. Who you are, the month as a tap-to-mark calendar, the reply to copy. The DM's tally renders only for the page owner. */
+/* Single committed look: night over Nunaval, sun gold for "in", moon silver-blue for "maybe". */
+:root {
+  --bg: #0d1020;
+  --bg-2: #1a1838;
+  --surface: #171b33;
+  --surface-2: #1f2443;
+  --ink: #ece6d6;
+  --muted: #a39f95;
+  --line: #3a3f63;
+  --gold: #e2b455;      /* in */
+  --gold-bg: #4b3a12;
+  --moon: #b3c0f7;      /* maybe */
+  --moon-bg: #2a3162;
+  --display: "Cinzel", "Iowan Old Style", Georgia, serif;
+  --body: "Alegreya Sans", "Segoe UI", system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+img { max-width: 100%; }
+html { background: var(--bg); }
+body {
+  margin: 0;
+  color: var(--ink);
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(1px 1px at 12% 8%, #fff8 50%, transparent 51%),
+    radial-gradient(1px 1px at 78% 14%, #fff7 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 34% 22%, #ffe9b0aa 50%, transparent 51%),
+    radial-gradient(1px 1px at 91% 31%, #fff6 50%, transparent 51%),
+    radial-gradient(1px 1px at 6% 41%, #fff5 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 62% 6%, #cfd8ffaa 50%, transparent 51%),
+    radial-gradient(1px 1px at 48% 37%, #fff4 50%, transparent 51%),
+    radial-gradient(60% 420px at 50% -80px, #3a2f6b 0%, transparent 70%),
+    linear-gradient(180deg, var(--bg-2) 0, var(--bg) 620px);
+  background-repeat: no-repeat;
+  font-family: var(--body); font-size: 17px; line-height: 1.45;
+  min-height: 100%;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 56px;
+}
+main { max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+header { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding-bottom: 4px; }
+.crest { width: 76px; height: 76px; }
+.eyebrow { font-size: 13px; letter-spacing: .2em; text-transform: uppercase; color: var(--gold); font-weight: 700; }
+h1 { font-family: var(--display); font-weight: 700; font-size: clamp(27px, 7.5vw, 38px); line-height: 1.1; margin: 0; text-wrap: balance; }
+h2 { font-family: var(--display); font-weight: 500; font-size: 18px; margin: 0; letter-spacing: .03em; color: var(--gold); }
+p { margin: 0; }
+.lede { color: var(--muted); max-width: 40ch; }
+.rule { display: flex; align-items: center; gap: 12px; color: var(--gold); width: 100%; max-width: 300px; }
+.rule::before, .rule::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--gold)); }
+.rule::after { background: linear-gradient(90deg, var(--gold), transparent); }
+.rule i { width: 7px; height: 7px; background: var(--gold); transform: rotate(45deg); }
+
+section.panel {
+  display: flex; flex-direction: column; gap: 12px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px;
+  box-shadow: 0 0 0 1px #0006, 0 12px 30px -18px #000;
+}
+.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 380px) { .fields { grid-template-columns: 1fr; } }
+label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 700; color: var(--muted); min-width: 0; }
+input[type="text"], textarea {
+  font: inherit; color: var(--ink); background: var(--bg);
+  border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; width: 100%;
+}
+input::placeholder, textarea::placeholder { color: #6f7390; }
+textarea { resize: vertical; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.swatch { width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--line); background: var(--surface-2); }
+.swatch.in { background: var(--gold-bg); border-color: var(--gold); }
+.swatch.maybe { background: var(--moon-bg); border-color: var(--moon); }
+
+.cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+.dow { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); text-align: center; font-weight: 700; padding-bottom: 2px; }
+.day {
+  font: inherit; color: var(--ink); background: var(--surface-2);
+  border: 1px solid var(--line); border-radius: 6px; cursor: pointer;
+  aspect-ratio: 1 / 1.05; min-width: 0; padding: 4px 2px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  -webkit-tap-highlight-color: transparent;
+}
+.day .n { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
+.day .s { font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); min-height: 14px; line-height: 14px; }
+.day.weekend { border-color: #6a6f95; }
+@media (max-width: 460px) { .day .s { font-size: 9px; letter-spacing: 0; } }
+.day[data-s="1"] { background: var(--gold-bg); border-color: var(--gold); box-shadow: inset 0 0 12px #e2b45533; }
+.day[data-s="1"] .s { color: var(--gold); }
+.day[data-s="2"] { background: var(--moon-bg); border-color: var(--moon); }
+.day[data-s="2"] .s { color: var(--moon); }
+.quick { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn {
+  font: inherit; font-weight: 700; font-size: 15px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--surface-2); color: var(--ink);
+  border-radius: 6px; padding: 8px 12px;
+}
+.btn.primary { background: var(--gold); color: #1c1503; border-color: var(--gold); padding: 12px 18px; font-size: 17px; font-family: var(--display); letter-spacing: .04em; }
+#out { font-size: 15px; min-height: 64px; }
+.done { align-items: center; text-align: center; border-color: var(--gold); }
+.done .row { justify-content: center; }
+.done .big { font-size: 52px; line-height: 1; }
+.done h2 { font-size: 21px; text-wrap: balance; }
+.done p { max-width: 38ch; }
+.btn[disabled] { opacity: .6; cursor: default; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.status { font-size: 15px; color: var(--muted); min-height: 1.4em; }
+
+.dmtag { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--moon); font-weight: 700; }
+.results { display: flex; flex-direction: column; gap: 8px; }
+.res { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 10px; align-items: baseline; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface-2); }
+.res.best { border-color: var(--gold); }
+.res .d { font-weight: 700; font-variant-numeric: tabular-nums; }
+.res .who { font-size: 15px; min-width: 0; overflow-wrap: anywhere; }
+.res .who b { color: var(--gold); }
+.res .who i { color: var(--moon); font-style: normal; }
+.small { font-size: 14px; color: var(--muted); }
+@media (prefers-reduced-motion: no-preference) { .day { transition: background-color .12s, border-color .12s; } }
+</style>
+
+</head>
+<body>
+<main>
+  <header>
+    <svg class="crest" viewBox="0 0 76 76" aria-hidden="true">
+      <g stroke="#e2b455" stroke-width="1.6" stroke-linecap="round" fill="none">
+        <path d="M38 4v9M38 63v9M4 38h9M63 38h9M14 14l6.4 6.4M55.6 55.6L62 62M62 14l-6.4 6.4M20.4 55.6L14 62"/>
+        <circle cx="38" cy="38" r="20"/>
+      </g>
+      <circle cx="38" cy="38" r="15" fill="#e2b455"/>
+      <circle cx="44.5" cy="34" r="12.5" fill="#1a1838"/>
+      <path d="M52 25l1.2 2.9 2.9 1.2-2.9 1.2L52 33.2l-1.2-2.9-2.9-1.2 2.9-1.2z" fill="#b3c0f7"/>
+    </svg>
+    <div class="eyebrow">Nunaval &middot; December 2026</div>
+    <h1>When can you quest?</h1>
+    <div class="rule"><i></i></div>
+    <p class="lede">Mark your days, copy your reply, paste it in the groupchat. Takes about a minute.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="h-who">
+    <h2 id="h-who">I. Who goes there</h2>
+    <div class="fields">
+      <label for="f-name">Your name<input type="text" id="f-name" autocomplete="off" maxlength="30" placeholder="Name"></label>
+      <label for="f-pc">PC name<input type="text" id="f-pc" autocomplete="off" maxlength="30" placeholder="Character"></label>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="h-days">
+    <h2 id="h-days">II. Mark your days</h2>
+    <div class="legend">
+      <span><i class="swatch in"></i>1 tap: I'm in</span>
+      <span><i class="swatch maybe"></i>2 taps: maybe</span>
+      <span><i class="swatch"></i>blank: can't</span>
+    </div>
+    <div class="cal" id="cal"></div>
+    <div class="quick">
+      <button class="btn" type="button" id="q-weekends">All weekends in</button>
+      <button class="btn" type="button" id="q-clear">Clear</button>
+    </div>
+    <label for="f-note">Note (optional)<input type="text" id="f-note" autocomplete="off" maxlength="80" placeholder="e.g. after 7pm ET only"></label>
+  </section>
+
+  <section class="panel" id="send">
+    <div class="row">
+      <button class="btn primary" type="button" id="submit">Submit my days</button>
+      <span class="status" id="status" role="status"></span>
+    </div>
+  </section>
+
+  <section class="panel done" id="done" aria-labelledby="done-title" tabindex="-1" hidden>
+    <div class="big" id="done-emoji" aria-hidden="true"></div>
+    <h2 id="done-title"></h2>
+    <p id="done-text"></p>
+    <textarea id="out" readonly rows="2" aria-label="Message to copy" hidden></textarea>
+    <div class="row" id="done-row" hidden>
+      <button class="btn primary" type="button" id="copy">Copy</button>
+      <span class="status" id="copystatus" role="status"></span>
+    </div>
+  </section>
+
+  <section class="panel" id="dm" aria-labelledby="h-dm" hidden>
+    <div class="dmtag">Only you can see this</div>
+    <h2 id="h-dm">DM tally</h2>
+    <p class="small">Submitted answers show up here on their own. If someone's answer couldn't save and they pasted it in the chat instead, paste it below.</p>
+    <textarea id="paste" rows="5" aria-label="Pasted replies" placeholder="Nunaval Dec quest | Name / PC | IN: 5, 12 | MAYBE: 19"></textarea>
+    <p class="small" id="heard"></p>
+    <p class="small" id="notes"></p>
+    <div class="results" id="results"></div>
+    <div class="row">
+      <button class="btn" type="button" id="copysum">Copy results for the chat</button>
+      <button class="btn" type="button" id="refresh">Refresh</button>
+      <span class="status" id="sumstatus" role="status"></span>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  var YEAR = 2026, MONTH = 11, DAYS = 31, TAG = "Nunaval Dec quest";
+  var DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  var KEY = "nunaval-dec-2026";
+  var state = { name: "", pc: "", note: "", days: {}, paste: "" };
+  try { var s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && typeof s === "object") { for (var k in state) if (s[k] != null) state[k] = s[k]; } } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+  var $ = function (id) { return document.getElementById(id); };
+  var cal = $("cal"), out = $("out"), statusEl = $("status");
+  function dow(d) { return new Date(YEAR, MONTH, d).getDay(); }
+  function clean(v) { return String(v).replace(/[|\n\r]/g, " ").replace(/\s+/g, " ").trim(); }
+  function copyText(text, field, note, okMsg) {
+    function fallback() { if (field) { field.focus(); field.select(); note.textContent = "Selected. Long-press or use your keyboard to copy."; } else { note.textContent = "Copy isn't available in this view."; } }
+    try { navigator.clipboard.writeText(text).then(function () { note.textContent = okMsg; }, fallback); } catch (e) { fallback(); }
+  }
+
+  DOW.forEach(function (n) { var h = document.createElement("div"); h.className = "dow"; h.textContent = n; cal.appendChild(h); });
+  for (var i = 0; i < dow(1); i++) cal.appendChild(document.createElement("div"));
+  var cells = {};
+  for (var d = 1; d <= DAYS; d++) (function (d) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "day" + (dow(d) === 0 || dow(d) === 6 ? " weekend" : "");
+    var n = document.createElement("span"); n.className = "n"; n.textContent = d;
+    var st = document.createElement("span"); st.className = "s";
+    b.appendChild(n); b.appendChild(st);
+    b.addEventListener("click", function () { state.days[d] = ((state.days[d] || 0) + 1) % 3; paint(); });
+    cells[d] = b; cal.appendChild(b);
+  })(d);
+
+  function list(v) { var a = []; for (var d = 1; d <= DAYS; d++) if ((state.days[d] || 0) === v) a.push(d); return a; }
+  function reply() {
+    var who = clean(state.name) || "Name";
+    if (clean(state.pc)) who += " / " + clean(state.pc);
+    var line = TAG + " | " + who + " | IN: " + (list(1).join(", ") || "none") + " | MAYBE: " + (list(2).join(", ") || "none");
+    if (clean(state.note)) line += " | NOTE: " + clean(state.note);
+    return line;
+  }
+  function paint() {
+    for (var d = 1; d <= DAYS; d++) {
+      var v = state.days[d] || 0, b = cells[d];
+      b.dataset.s = v;
+      b.lastChild.textContent = v === 1 ? "In" : v === 2 ? "Maybe" : "";
+      b.setAttribute("aria-label", DOW[dow(d)] + " Dec " + d + ": " + (v === 1 ? "in" : v === 2 ? "maybe" : "can't"));
+    }
+    statusEl.textContent = "";
+    save();
+  }
+
+  [["f-name", "name"], ["f-pc", "pc"], ["f-note", "note"]].forEach(function (p) {
+    var el = $(p[0]); el.value = state[p[1]];
+    el.addEventListener("input", function () { state[p[1]] = el.value; paint(); });
+  });
+  $("q-weekends").addEventListener("click", function () { for (var d = 1; d <= DAYS; d++) if (dow(d) === 0 || dow(d) === 6) state.days[d] = 1; paint(); });
+  $("q-clear").addEventListener("click", function () { state.days = {}; paint(); });
+  // Submit: save to the shared store, then tell the player where they placed.
+  var API = "/api/quest/dec-2026", dmKey = "";
+  try {
+    var km = /[?&]dm=([^&#]+)/.exec(location.search);
+    if (km) { dmKey = decodeURIComponent(km[1]); localStorage.setItem(KEY + "-dm", dmKey); history.replaceState(null, "", location.pathname); }
+    else dmKey = localStorage.getItem(KEY + "-dm") || "";
+  } catch (e) {}
+  function saveAnswer() {
+    return fetch(API + "/submit", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: clean(state.name), pc: clean(state.pc), note: clean(state.note), in_days: list(1), maybe_days: list(2), dm_key: dmKey || null })
+    }).then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); })
+      .then(function (j) { if (dmKey) loadResults(); return j.is_dm ? 0 : j.rank; });
+  }
+  function showDone(emoji, title, text, copy) {
+    $("done-emoji").textContent = emoji; $("done-title").textContent = title; $("done-text").textContent = text;
+    out.hidden = !copy; $("done-row").hidden = !copy; out.value = copy || ""; $("copystatus").textContent = "";
+    $("done").hidden = false; $("done").focus(); $("done").scrollIntoView({ block: "center" });
+  }
+  var submitBtn = $("submit");
+  submitBtn.addEventListener("click", function () {
+    if (!clean(state.name)) { statusEl.textContent = "Add your name first."; $("f-name").focus(); return; }
+    submitBtn.disabled = true; statusEl.textContent = "Saving...";
+    var timer, timeout = new Promise(function (_, rej) { timer = setTimeout(function () { rej(new Error("timeout")); }, 20000); });
+    Promise.race([saveAnswer(), timeout]).then(function (rank) {
+      if (rank === 0) showDone("✅", "Saved", "Your days are in the tally below.", "");
+      else if (rank <= 2) showDone("🎲", "You're one of the first two!", "Copy this and paste it in the groupchat to claim your inspiration.", "Filled out the December quest poll 🎲 Inspiration, please!");
+      else showDone("👍", "Thanks for finishing!", "Post a thumbs up in the groupchat so the party knows you're done.", "");
+      statusEl.textContent = "Saved. You can change your days and submit again.";
+    }, function () {
+      showDone("📜", "Couldn't save from here", "Your answer didn't reach the DM. Copy this and paste it in the groupchat instead.", reply());
+      statusEl.textContent = "";
+    }).then(function () { clearTimeout(timer); submitBtn.disabled = false; });
+  });
+  $("copy").addEventListener("click", function () { copyText(out.value, out, $("copystatus"), "Copied. Paste it in the groupchat."); });
+
+  // DM tally: shown only to the page's owner.
+  var paste = $("paste"), results = $("results"), heard = $("heard"), summary = "", saved = [];
+  function nums(s) { return (String(s).match(/\d+/g) || []).map(Number).filter(function (n) { return n >= 1 && n <= DAYS; }); }
+  function tally() {
+    var people = {}, re = /Nunaval Dec quest\s*\|\s*([^|\n]+?)\s*\|\s*IN:\s*([^|\n]*)\|\s*MAYBE:\s*([^|\n]*)/gi, m;
+    while ((m = re.exec(paste.value))) {
+      var who = m[1].trim(); if (!who) continue;
+      people[who.toLowerCase()] = { who: who, inn: nums(m[2]), maybe: nums(m[3]) };
+    }
+    saved.forEach(function (x) {
+      var who = clean(x.name || ""); if (!who) return;
+      if (clean(x.pc || "")) who += " / " + clean(x.pc);
+      people[who.toLowerCase()] = { who: who + (x.dm === true ? " (DM)" : ""), inn: nums((x["in"] || []).join(",")), maybe: nums((x.maybe || []).join(",")), at: typeof x.at === "number" ? x.at : null };
+    });
+    var keys = Object.keys(people).sort(function (a, b) { return (people[a].at || Infinity) - (people[b].at || Infinity); });
+    results.textContent = ""; summary = "";
+    $("notes").textContent = saved.filter(function (x) { return clean(x.note || ""); }).map(function (x) { return clean(x.name) + ": " + clean(x.note); }).join(" \u00b7 ");
+    if (!keys.length) { heard.textContent = "No answers yet."; return; }
+    heard.textContent = keys.length + (keys.length === 1 ? " answer" : " answers") + ", in the order they came in: " + keys.map(function (k, i) { return (i + 1) + ". " + people[k].who; }).join(", ");
+    var rows = [];
+    for (var d = 1; d <= DAYS; d++) {
+      var a = [], b = [];
+      keys.forEach(function (k) { if (people[k].inn.indexOf(d) >= 0) a.push(people[k].who); else if (people[k].maybe.indexOf(d) >= 0) b.push(people[k].who); });
+      if (a.length || b.length) rows.push({ d: d, a: a, b: b });
+    }
+    rows.sort(function (x, y) { return y.a.length - x.a.length || y.b.length - x.b.length || x.d - y.d; });
+    if (!rows.length) { var p = document.createElement("p"); p.className = "small"; p.textContent = "Nobody has marked a day yet."; results.appendChild(p); return; }
+    var top = rows[0].a.length, topB = rows[0].b.length;
+    var lines = ["Nunaval December quest: " + keys.length + (keys.length === 1 ? " reply" : " replies") + " so far"];
+    rows.forEach(function (r, idx) {
+      var label = DOW[dow(r.d)] + " Dec " + r.d;
+      var row = document.createElement("div"); row.className = "res" + (r.a.length === top && r.b.length === topB && top > 0 ? " best" : "");
+      var dd = document.createElement("div"); dd.className = "d"; dd.textContent = label;
+      var w = document.createElement("div"); w.className = "who";
+      var bb = document.createElement("b"); bb.textContent = r.a.length + " of " + keys.length + " in";
+      w.appendChild(bb);
+      if (r.a.length) w.appendChild(document.createTextNode(": " + r.a.join(", ")));
+      if (r.b.length) { w.appendChild(document.createTextNode(" ")); var it = document.createElement("i"); it.textContent = "Maybe: " + r.b.join(", "); w.appendChild(it); }
+      row.appendChild(dd); row.appendChild(w); results.appendChild(row);
+      if (idx < 5) lines.push(label + ": " + r.a.length + " of " + keys.length + " in" + (r.b.length ? ", " + r.b.length + " maybe" : ""));
+    });
+    summary = lines.join("\n");
+  }
+  paste.value = state.paste || "";
+  paste.addEventListener("input", function () { state.paste = paste.value; save(); tally(); });
+  $("copysum").addEventListener("click", function () {
+    if (!summary) { $("sumstatus").textContent = "Nothing to share yet."; return; }
+    copyText(summary, null, $("sumstatus"), "Copied.");
+  });
+
+  paint(); tally();
+
+  function loadResults() {
+    if (!dmKey) return;
+    fetch(API + "/results?key=" + encodeURIComponent(dmKey)).then(function (r) {
+      if (r.status === 403) { try { localStorage.removeItem(KEY + "-dm"); } catch (e) {} dmKey = ""; return null; }
+      if (!r.ok) throw new Error("http " + r.status);
+      return r.json();
+    }).then(function (j) {
+      if (!j) return;
+      $("dm").hidden = false;
+      saved = (j.responses || []).map(function (x) { return { name: x.name, pc: x.pc, note: x.note, "in": x.in_days, maybe: x.maybe_days, dm: x.is_dm, at: Date.parse(x.created_at) }; });
+      tally();
+    }).catch(function () { $("dm").hidden = false; heard.textContent = "Couldn't load answers. Try Refresh."; });
+  }
+  $("refresh").addEventListener("click", loadResults);
+  loadResults();
+})();
+</script>
+</body>
+</html>
