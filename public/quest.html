@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Nunaval December Quest</title>
+<title>Nunaval January Quest</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Alegreya+Sans:wght@400;500;700&display=swap">
 <style>
 /* Layout: one narrow column on a night sky. Who you are, the month as a tap-to-mark calendar, the reply to copy. The DM's tally renders only for the page owner. */
@@ -86,6 +86,7 @@ textarea { resize: vertical; }
 .swatch.maybe { background: var(--moon-bg); border-color: var(--moon); }
 
 .cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+.month { grid-column: 1 / -1; font-family: var(--display, inherit); font-size: 15px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--gold); padding: 8px 0 2px; }
 .dow { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); text-align: center; font-weight: 700; padding-bottom: 2px; }
 .day {
   font: inherit; color: var(--ink); background: var(--surface-2);
@@ -144,10 +145,10 @@ textarea { resize: vertical; }
       <circle cx="44.5" cy="34" r="12.5" fill="#1a1838"/>
       <path d="M52 25l1.2 2.9 2.9 1.2-2.9 1.2L52 33.2l-1.2-2.9-2.9-1.2 2.9-1.2z" fill="#b3c0f7"/>
     </svg>
-    <div class="eyebrow">Nunaval &middot; December 2026</div>
+    <div class="eyebrow">Nunaval &middot; Dec 27 to Jan 31</div>
     <h1>When can you quest?</h1>
     <div class="rule"><i></i></div>
-    <p class="lede">Mark your days, copy your reply, paste it in the groupchat. Takes about a minute.</p>
+    <p class="lede">Mark your days and hit Submit. Takes about a minute.</p>
   </header>
 
   <section class="panel" aria-labelledby="h-who">
@@ -195,7 +196,7 @@ textarea { resize: vertical; }
     <div class="dmtag">Only you can see this</div>
     <h2 id="h-dm">DM tally</h2>
     <p class="small">Submitted answers show up here on their own. If someone's answer couldn't save and they pasted it in the chat instead, paste it below.</p>
-    <textarea id="paste" rows="5" aria-label="Pasted replies" placeholder="Nunaval Dec quest | Name / PC | IN: 5, 12 | MAYBE: 19"></textarea>
+    <textarea id="paste" rows="5" aria-label="Pasted replies" placeholder="Nunaval Jan quest | Name / PC | IN: Dec 28, Jan 3 | MAYBE: Jan 10"></textarea>
     <p class="small" id="heard"></p>
     <p class="small" id="notes"></p>
     <div class="results" id="results"></div>
@@ -209,16 +210,31 @@ textarea { resize: vertical; }
 
 <script>
 (function () {
-  var YEAR = 2026, MONTH = 11, DAYS = 31, TAG = "Nunaval Dec quest";
+  // To run a new poll, change these lines. POLL is a month and a year
+  // (e.g. "feb-2027"); the range can be up to 62 days. Months are 0 to 11.
+  var POLL = "jan-2027", TAG = "Nunaval Jan quest", TITLE = "January";
+  var START = [2026, 11, 27], END = [2027, 0, 31];
+  var PREVIOUS = "nunaval-dec-2026"; // last poll: name and PC are carried over from it
+
   var DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-  var KEY = "nunaval-dec-2026";
+  var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  // Days are numbered from 1 (the first day of the range) to DAYS (the last).
+  function dateOf(d) { return new Date(START[0], START[1], START[2] + d - 1); }
+  var DAYS = Math.round((new Date(END[0], END[1], END[2]) - dateOf(1)) / 864e5) + 1;
+  function label(d) { var t = dateOf(d); return MON[t.getMonth()] + " " + t.getDate(); }
+  var KEY = "nunaval-" + POLL, DM_KEY = "nunaval-quest-dm";
   var state = { name: "", pc: "", note: "", days: {}, paste: "" };
-  try { var s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && typeof s === "object") { for (var k in state) if (s[k] != null) state[k] = s[k]; } } catch (e) {}
+  try {
+    var s = JSON.parse(localStorage.getItem(KEY) || "null");
+    if (s && typeof s === "object") { for (var k in state) if (s[k] != null) state[k] = s[k]; }
+    else { var old = JSON.parse(localStorage.getItem(PREVIOUS) || "null"); if (old && typeof old === "object") { state.name = old.name || ""; state.pc = old.pc || ""; } }
+  } catch (e) {}
   function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
 
   var $ = function (id) { return document.getElementById(id); };
   var cal = $("cal"), out = $("out"), statusEl = $("status");
-  function dow(d) { return new Date(YEAR, MONTH, d).getDay(); }
+  function dow(d) { return dateOf(d).getDay(); }
   function clean(v) { return String(v).replace(/[|\n\r]/g, " ").replace(/\s+/g, " ").trim(); }
   function copyText(text, field, note, okMsg) {
     function fallback() { if (field) { field.focus(); field.select(); note.textContent = "Selected. Long-press or use your keyboard to copy."; } else { note.textContent = "Copy isn't available in this view."; } }
@@ -226,12 +242,16 @@ textarea { resize: vertical; }
   }
 
   DOW.forEach(function (n) { var h = document.createElement("div"); h.className = "dow"; h.textContent = n; cal.appendChild(h); });
-  for (var i = 0; i < dow(1); i++) cal.appendChild(document.createElement("div"));
   var cells = {};
   for (var d = 1; d <= DAYS; d++) (function (d) {
+    var t = dateOf(d);
+    if (d === 1 || t.getDate() === 1) {
+      var m = document.createElement("div"); m.className = "month"; m.textContent = MONTHS[t.getMonth()]; cal.appendChild(m);
+      for (var i = 0; i < dow(d); i++) cal.appendChild(document.createElement("div"));
+    }
     var b = document.createElement("button");
     b.type = "button"; b.className = "day" + (dow(d) === 0 || dow(d) === 6 ? " weekend" : "");
-    var n = document.createElement("span"); n.className = "n"; n.textContent = d;
+    var n = document.createElement("span"); n.className = "n"; n.textContent = t.getDate();
     var st = document.createElement("span"); st.className = "s";
     b.appendChild(n); b.appendChild(st);
     b.addEventListener("click", function () { state.days[d] = ((state.days[d] || 0) + 1) % 3; paint(); });
@@ -242,7 +262,7 @@ textarea { resize: vertical; }
   function reply() {
     var who = clean(state.name) || "Name";
     if (clean(state.pc)) who += " / " + clean(state.pc);
-    var line = TAG + " | " + who + " | IN: " + (list(1).join(", ") || "none") + " | MAYBE: " + (list(2).join(", ") || "none");
+    var line = TAG + " | " + who + " | IN: " + (list(1).map(label).join(", ") || "none") + " | MAYBE: " + (list(2).map(label).join(", ") || "none");
     if (clean(state.note)) line += " | NOTE: " + clean(state.note);
     return line;
   }
@@ -251,7 +271,7 @@ textarea { resize: vertical; }
       var v = state.days[d] || 0, b = cells[d];
       b.dataset.s = v;
       b.lastChild.textContent = v === 1 ? "In" : v === 2 ? "Maybe" : "";
-      b.setAttribute("aria-label", DOW[dow(d)] + " Dec " + d + ": " + (v === 1 ? "in" : v === 2 ? "maybe" : "can't"));
+      b.setAttribute("aria-label", DOW[dow(d)] + " " + label(d) + ": " + (v === 1 ? "in" : v === 2 ? "maybe" : "can't"));
     }
     statusEl.textContent = "";
     save();
@@ -264,11 +284,11 @@ textarea { resize: vertical; }
   $("q-weekends").addEventListener("click", function () { for (var d = 1; d <= DAYS; d++) if (dow(d) === 0 || dow(d) === 6) state.days[d] = 1; paint(); });
   $("q-clear").addEventListener("click", function () { state.days = {}; paint(); });
   // Submit: save to the shared store, then tell the player where they placed.
-  var API = "/api/quest/dec-2026", dmKey = "";
+  var API = "/api/quest/" + POLL, dmKey = "";
   try {
     var km = /[?&]dm=([^&#]+)/.exec(location.search);
-    if (km) { dmKey = decodeURIComponent(km[1]); localStorage.setItem(KEY + "-dm", dmKey); history.replaceState(null, "", location.pathname); }
-    else dmKey = localStorage.getItem(KEY + "-dm") || "";
+    if (km) { dmKey = decodeURIComponent(km[1]); localStorage.setItem(DM_KEY, dmKey); history.replaceState(null, "", location.pathname); }
+    else dmKey = localStorage.getItem(DM_KEY) || localStorage.getItem(PREVIOUS + "-dm") || "";
   } catch (e) {}
   function saveAnswer() {
     return fetch(API + "/submit", {
@@ -289,7 +309,7 @@ textarea { resize: vertical; }
     var timer, timeout = new Promise(function (_, rej) { timer = setTimeout(function () { rej(new Error("timeout")); }, 20000); });
     Promise.race([saveAnswer(), timeout]).then(function (rank) {
       if (rank === 0) showDone("✅", "Saved", "Your days are in the tally below.", "");
-      else if (rank <= 2) showDone("🎲", "You're one of the first two!", "Copy this and paste it in the groupchat to claim your inspiration.", "Filled out the December quest poll 🎲 Inspiration, please!");
+      else if (rank <= 2) showDone("🎲", "You're one of the first two!", "Copy this and paste it in the groupchat to claim your inspiration.", "Filled out the " + TITLE + " quest poll 🎲 Inspiration, please!");
       else showDone("👍", "Thanks for finishing!", "Post a thumbs up in the groupchat so the party knows you're done.", "");
       statusEl.textContent = "Saved. You can change your days and submit again.";
     }, function () {
@@ -301,17 +321,23 @@ textarea { resize: vertical; }
 
   // DM tally: shown only to the page's owner.
   var paste = $("paste"), results = $("results"), heard = $("heard"), summary = "", saved = [];
-  function nums(s) { return (String(s).match(/\d+/g) || []).map(Number).filter(function (n) { return n >= 1 && n <= DAYS; }); }
+  // Saved answers hold day numbers; pasted replies hold dates like "Dec 28, Jan 3".
+  function valid(a) { return (a || []).map(Number).filter(function (n) { return n >= 1 && n <= DAYS; }); }
+  function dates(s) {
+    var found = [], re = /([a-z]{3})[a-z]*\.?\s*(\d{1,2})/gi, m;
+    while ((m = re.exec(String(s)))) for (var d = 1; d <= DAYS; d++) if (label(d).toLowerCase() === m[1].toLowerCase() + " " + Number(m[2])) found.push(d);
+    return found;
+  }
   function tally() {
-    var people = {}, re = /Nunaval Dec quest\s*\|\s*([^|\n]+?)\s*\|\s*IN:\s*([^|\n]*)\|\s*MAYBE:\s*([^|\n]*)/gi, m;
+    var people = {}, re = new RegExp(TAG.replace(/\s+/g, "\\s+") + "\\s*\\|\\s*([^|\\n]+?)\\s*\\|\\s*IN:\\s*([^|\\n]*)\\|\\s*MAYBE:\\s*([^|\\n]*)", "gi"), m;
     while ((m = re.exec(paste.value))) {
       var who = m[1].trim(); if (!who) continue;
-      people[who.toLowerCase()] = { who: who, inn: nums(m[2]), maybe: nums(m[3]) };
+      people[who.toLowerCase()] = { who: who, inn: dates(m[2]), maybe: dates(m[3]) };
     }
     saved.forEach(function (x) {
       var who = clean(x.name || ""); if (!who) return;
       if (clean(x.pc || "")) who += " / " + clean(x.pc);
-      people[who.toLowerCase()] = { who: who + (x.dm === true ? " (DM)" : ""), inn: nums((x["in"] || []).join(",")), maybe: nums((x.maybe || []).join(",")), at: typeof x.at === "number" ? x.at : null };
+      people[who.toLowerCase()] = { who: who + (x.dm === true ? " (DM)" : ""), inn: valid(x["in"]), maybe: valid(x.maybe), at: typeof x.at === "number" ? x.at : null };
     });
     var keys = Object.keys(people).sort(function (a, b) { return (people[a].at || Infinity) - (people[b].at || Infinity); });
     results.textContent = ""; summary = "";
@@ -327,18 +353,18 @@ textarea { resize: vertical; }
     rows.sort(function (x, y) { return y.a.length - x.a.length || y.b.length - x.b.length || x.d - y.d; });
     if (!rows.length) { var p = document.createElement("p"); p.className = "small"; p.textContent = "Nobody has marked a day yet."; results.appendChild(p); return; }
     var top = rows[0].a.length, topB = rows[0].b.length;
-    var lines = ["Nunaval December quest: " + keys.length + (keys.length === 1 ? " reply" : " replies") + " so far"];
+    var lines = ["Nunaval " + TITLE + " quest: " + keys.length + (keys.length === 1 ? " reply" : " replies") + " so far"];
     rows.forEach(function (r, idx) {
-      var label = DOW[dow(r.d)] + " Dec " + r.d;
+      var day = DOW[dow(r.d)] + " " + label(r.d);
       var row = document.createElement("div"); row.className = "res" + (r.a.length === top && r.b.length === topB && top > 0 ? " best" : "");
-      var dd = document.createElement("div"); dd.className = "d"; dd.textContent = label;
+      var dd = document.createElement("div"); dd.className = "d"; dd.textContent = day;
       var w = document.createElement("div"); w.className = "who";
       var bb = document.createElement("b"); bb.textContent = r.a.length + " of " + keys.length + " in";
       w.appendChild(bb);
       if (r.a.length) w.appendChild(document.createTextNode(": " + r.a.join(", ")));
       if (r.b.length) { w.appendChild(document.createTextNode(" ")); var it = document.createElement("i"); it.textContent = "Maybe: " + r.b.join(", "); w.appendChild(it); }
       row.appendChild(dd); row.appendChild(w); results.appendChild(row);
-      if (idx < 5) lines.push(label + ": " + r.a.length + " of " + keys.length + " in" + (r.b.length ? ", " + r.b.length + " maybe" : ""));
+      if (idx < 5) lines.push(day + ": " + r.a.length + " of " + keys.length + " in" + (r.b.length ? ", " + r.b.length + " maybe" : ""));
     });
     summary = lines.join("\n");
   }
@@ -354,7 +380,7 @@ textarea { resize: vertical; }
   function loadResults() {
     if (!dmKey) return;
     fetch(API + "/results?key=" + encodeURIComponent(dmKey)).then(function (r) {
-      if (r.status === 403) { try { localStorage.removeItem(KEY + "-dm"); } catch (e) {} dmKey = ""; return null; }
+      if (r.status === 403) { try { localStorage.removeItem(DM_KEY); localStorage.removeItem(PREVIOUS + "-dm"); } catch (e) {} dmKey = ""; return null; }
       if (!r.ok) throw new Error("http " + r.status);
       return r.json();
     }).then(function (j) {
