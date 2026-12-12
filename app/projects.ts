@@ -60,6 +60,15 @@ export const projects: Project[] = [
     accent: "#c66bff",
   },
   {
+    title: "AI Model Tracker",
+    description:
+      "Which AI models sit in the top tier for coding, writing, everyday use and agent work, with uncertainty instead of a 1-to-N ranking. Newest release vs. its predecessor, cost, and how the frontier moved. Refreshed nightly from Arena, Epoch AI and OpenRouter.",
+    href: "/ai",
+    status: "in-progress",
+    emoji: "🤖",
+    accent: "#2ec4b6",
+  },
+  {
     title: "Crime Maps",
     description:
       "Street-level crime heat maps for Charlotte & Raleigh — per-capita hotspots, 3-year time slider, live 911 feed.",
