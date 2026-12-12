@@ -13,6 +13,8 @@
     { "source": "/vegas",             "destination": "https://can-tre-beat-vegas.vercel.app/vegas" },
     { "source": "/vegas/:path*",      "destination": "https://can-tre-beat-vegas.vercel.app/vegas/:path*" },
     { "source": "/worldcup",          "destination": "https://world-cup-tickets-seven.vercel.app/worldcup" },
-    { "source": "/worldcup/:path*",   "destination": "https://world-cup-tickets-seven.vercel.app/worldcup/:path*" }
+    { "source": "/worldcup/:path*",   "destination": "https://world-cup-tickets-seven.vercel.app/worldcup/:path*" },
+    { "source": "/ai",                "destination": "https://ai-model-tracker-beta.vercel.app/ai" },
+    { "source": "/ai/:path*",         "destination": "https://ai-model-tracker-beta.vercel.app/ai/:path*" }
   ]
 }
